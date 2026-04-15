@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart SEO Caption Gen</title>
+    <link rel="icon" type="image/x-icon" href="assets/Trin : Marketing Logo.png" />
+    <link rel="stylesheet" href="game.css">
+    <script src="https://unpkg.com/compromise"></script>
+    <style>
+        :root { --primary: #4834d4; --secondary: #686de0; --dark: #130f40; }
+        body { font-family: 'Inter', sans-serif; background: #8caad6; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h1 { text-align: center; color: var(--dark); font-size: 24px; margin-bottom: 25px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #535c68; margin-bottom: 5px; }
+        select, input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #dcdde1; font-size: 14px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .btn-gen { background: var(--primary); color: white; }
+        #output { margin-top: 25px; background: #de6d22; padding: 20px; border-radius: 10px; display: none; border-left: 5px solid var(--secondary); }
+        .tag { font-size: 10px; background: #ff0000; padding: 2px 6px; border-radius: 4px; margin-left: 5px; vertical-align: middle; }
+        .caption-text { white-space: pre-wrap; color: #2f3542; line-height: 1.6; }
+    </style>
+     
+     
+    </nav>
+</head>
+<body>
+
+    <a href="index.html" class="return-home">Return Home</a>
+    <a href="scratch.html">Back to Scratch</a>
+
+<div class="card">
+    <h1>🧠 Smart SEO Caption Game</h1>
+
+    <div class="grid">
+        <div>
+            <label>Tone</label>
+            <select id="tone">
+                <option value="pro">Professional</option>
+                <option value="casual">Casual</option>
+                <option value="hype">Hype</option>
+                <option value="witty">Witty</option>
+                <option value="urgent">Urgent</option>
+            </select>
+        </div>
+        <div>
+            <label>Audience</label>
+            <select id="audience">
+                <option value="biz">Small Business Owners</option>
+                <option value="genz">Gen Z Techies</option>
+                <option value="parents">Busy Parents</option>
+                <option value="execs">High-level Executives</option>
+                <option value="noobs">Total Beginners</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label>Enter Keywords (NLP Enabled)</label>
+        <input type="text" id="keywords" placeholder="e.g. Strategizing, Coffee, Fast">
+    </div>
+
+    <button class="btn-gen" onclick="smartGenerate()">Generate Smart Caption ⚡</button>
+
+    <div id="output">
+        <label>Result <span id="wordType" class="tag"></span></label>
+        <div class="caption-text" id="caption"></div>
+    </div>
+</div>
+
+<script>
+    function smartGenerate() {
+        const tone = document.getElementById('tone').value;
+        const aud = document.getElementById('audience').value;
+        const input = document.getElementById('keywords').value || "Success";
+        
+        // NLP Analysis
+        let doc = nlp(input);
+        let isVerb = doc.verbs().json().length > 0;
+        let isAdj = doc.adjectives().json().length > 0;
+        let typeLabel = isVerb ? "Verb Detected" : (isAdj ? "Adjective Detected" : "Noun Detected");
+        
+        document.getElementById('wordType').innerText = typeLabel;
+
+        // Logic Banks
+        const sentenceParts = {
+            verb: [
+                "The art of {kw} is what separates the pros from the amateurs.",
+                "Start {kw} like your business depends on it—because it does.",
+                "Mastering how you go about {kw} will change your workflow forever."
+            ],
+            noun: [
+                "Every strategy needs a solid foundation in {kw}.",
+                "Have you considered how {kw} is impacting your bottom line?",
+                "The best in the business always keep {kw} at the top of their list."
+            ],
+            adj: [
+                "Stay {kw} in a world that is constantly trying to slow you down.",
+                "Being {kw} isn't just a trait, it's a competitive advantage.",
+                "Why settle for average when you can be truly {kw}?"
+            ]
+        };
+
+        const toneHooks = {
+            pro: ["In today's market, ", "Analysis shows that ", "Strategic focus: "],
+            hype: ["🚀 LETS GO! ", "GAME CHANGER: ", "LEVEL UP: "],
+            witty: ["Maybe it's coffee, maybe it's ", "Unpopular opinion: ", "My brain 24/7: "],
+            urgent: ["CRITICAL: ", "DON'T WAIT: ", "THE CLOCK IS TICKING: "],
+            casual: ["So, I was thinking about ", "Quick tip: ", "Hey friends! "]
+        };
+
+        const audContext = {
+            biz: "As a business owner, this is your secret weapon.",
+            genz: "Main character energy for your digital brand.",
+            parents: "The perfect solution for a chaotic schedule.",
+            execs: "The high-level shift your team needs to see.",
+            noobs: "The easiest way to get started today."
+        };
+
+        // Select correct grammar bucket
+        let bucket = isVerb ? sentenceParts.verb : (isAdj ? sentenceParts.adj : sentenceParts.noun);
+        
+        // Randomize
+        const hook = toneHooks[tone][Math.floor(Math.random() * toneHooks[tone].length)];
+        const body = bucket[Math.floor(Math.random() * bucket.length)];
+        const context = audContext[aud];
+
+        // Format
+        let final = `${hook}${input}!\n\n${body}\n\n${context}\n\n#${input.replace(/\s+/g, '')} #SEO2026 #SmartMarketing`;
+        final = final.replace(/{kw}/g, input);
+
+        document.getElementById('caption').innerText = final;
+        document.getElementById('output').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
